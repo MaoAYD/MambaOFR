@@ -183,24 +183,23 @@ class Film_dataset_1(data.Dataset): ## 1 for REDS dataset
             # Sample number should equal to the all frames number in on folder
             assert len(frame_list) == current_len, (f'Wrong length of frame list: {len(frame_list)}')
 
-        # random reverse
+        # Training indices are positions in the sorted clip. Validation reads
+        # the entire clip, whose filenames may start at a nonzero frame number.
+        frame_names = [new_clip_sequence[frame] for frame in frame_list] if self.is_train else new_clip_sequence
         if self.random_reverse and random.random() < 0.5:
             frame_list.reverse()
+            frame_names.reverse()
 
-
-        # get the GT frame (as the center frame)
         img_gts = []
         img_lqs = []
-        for tmp_id, frame in enumerate(frame_list):
-
-            # img_gt_path = os.path.join(current_gt_root, clip_name, f'{frame:05d}.png')
-            img_gt_path = os.path.join(current_gt_root, clip_name, new_clip_sequence[tmp_id])
+        for name in frame_names:
+            img_gt_path = os.path.join(current_gt_root, clip_name, name)
             img_gt = cv2.imread(img_gt_path)
             img_gt = img_gt.astype(np.float32) / 255.
             img_gts.append(img_gt)
 
             if not self.is_train:
-                img_lq_path = os.path.join(current_lq_root, clip_name, new_clip_sequence[tmp_id])
+                img_lq_path = os.path.join(current_lq_root, clip_name, name)
                 img_lq = cv2.imread(img_lq_path)
                 img_lq = img_lq.astype(np.float32) / 255.
                 img_lqs.append(img_lq)
@@ -241,7 +240,7 @@ class Film_dataset_1(data.Dataset): ## 1 for REDS dataset
         # img_lqs: (t, c, h, w)
         # img_gt: (t, c, h, w)
         # key: str
-        return {'lq': img_lqs, 'gt': img_gts, 'key': key, 'frame_list': frame_list, 'video_name': os.path.basename(current_lq_root), 'name_list': new_clip_sequence}
+        return {'lq': img_lqs, 'gt': img_gts, 'key': key, 'frame_list': frame_list, 'video_name': os.path.basename(current_lq_root), 'name_list': frame_names}
 
     def __len__(self):
         return len(self.lq_frames)

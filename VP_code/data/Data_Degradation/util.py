@@ -569,7 +569,7 @@ def degradation_v3(image, distortion_sequence, distortion_degree, distortion_pro
     x,y = image.size
     distortion_types = ['blur', 'downsample', 'noise', 'jpeg']
     for i,distortion_index in enumerate(distortion_sequence):
-        distortion = distortion_types[i]
+        distortion = distortion_types[distortion_index]
         if distortion == 'blur' and distortion_probability[i] < P:
             temp_cv2 = transfer_2(image)
             # image = blur_artifact_v2(image,distortion_degree['blur_kernel'],distortion_degree['blur_std'], verbose)
