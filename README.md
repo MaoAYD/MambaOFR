@@ -28,6 +28,8 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```bash
 pip install -r requirements.txt
 ```
+4. **Our Weights**
+Trained model [Download](https://drive.google.com/file/d/1slbGqPHSSSvTwlEEy9Pz4eMY2iPM56ok/view?usp=drive_link)
 
 ## 📊 Dataset Preparation
 
